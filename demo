@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reputation Intelligence — Ballero & Luc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f14;--bg2:#13161e;--bg3:#1a1e28;--bg4:rgba(33,38,51,0.5);--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#e8eaf0;--text2:#8b90a0;--text3:#555a6a;--accent:#4f8ef7;--accent2:#7c6af5;--green:#2dd4a0;--green-bg:rgba(45,212,160,0.1);--red:#f25f5c;--red-bg:rgba(242,95,92,0.1);--amber:#f5a623;--amber-bg:rgba(245,166,35,0.1);--blue-bg:rgba(79,142,247,0.1);--purple-bg:rgba(124,106,245,0.1);--font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--r:10px;--rl:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;min-width:230px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.logo-area{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-name{font-size:13px;font-weight:600;letter-spacing:.03em}
+.logo-sub{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+.agency-pill{margin:12px 14px 0;background:var(--purple-bg);border:1px solid rgba(124,106,245,0.2);border-radius:8px;padding:8px 12px}
+.agency-name{font-size:12px;font-weight:500}
+.agency-role{font-size:10px;color:var(--text3);margin-top:1px}
+.nav{padding:16px 8px 0;flex:1}
+.nav-lbl{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding:0 10px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;margin-bottom:2px;position:relative}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--blue-bg);color:var(--accent);font-weight:500}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:16px;background:var(--accent);border-radius:0 3px 3px 0}
+.live-badge{background:rgba(45,212,160,0.15);color:var(--green);font-size:9px;font-weight:600;padding:2px 6px;border-radius:20px;display:flex;align-items:center;gap:3px}
+.ldot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sidebar-footer{padding:12px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)}
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 26px;display:flex;align-items:center;justify-content:space-between;height:56px;flex-shrink:0}
+.page-title{font-size:15px;font-weight:600}
+.btn{padding:6px 14px;font-size:12px;font-weight:500;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;font-family:var(--font)}
+.btn:hover{background:var(--bg3);color:var(--text)}
+.btn-acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-acc:hover{background:#3a7ae8;color:#fff}
+.btn-sm{padding:5px 12px;font-size:11px}
+.content{flex:1;overflow-y:auto;padding:22px 26px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.g73{display:grid;grid-template-columns:1fr 330px;gap:14px;margin-bottom:20px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px}
+.csm{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ct{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em}
+.cv{font-size:26px;font-weight:700;font-family:var(--mono);line-height:1.1;margin-bottom:3px}
+.cdelta{font-size:11px;color:var(--text3)}
+.cdelta.up{color:var(--green)}
+.cdelta.dn{color:var(--red)}
+.slbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;letter-spacing:.02em;white-space:nowrap}
+.b-rel{background:var(--green-bg);color:var(--green)}
+.b-noise{background:rgba(255,255,255,0.05);color:var(--text3)}
+.b-doubt{background:var(--amber-bg);color:var(--amber)}
+.b-pos{background:var(--green-bg);color:var(--green)}
+.b-neg{background:var(--red-bg);color:var(--red)}
+.b-neu{background:var(--blue-bg);color:var(--accent)}
+.b-src{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.feed{display:flex;flex-direction:column;gap:6px}
+.mrow{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;transition:all .2s}
+.mrow:hover{border-color:var(--border2);background:var(--bg3)}
+.mrow.noise{opacity:.5}
+.mrow.fresh{animation:slideIn .35s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.mt{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}
+.mtitle{font-size:13px;font-weight:500;line-height:1.4;flex:1}
+.mbadges{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap}
+.mmeta{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:var(--text3)}
+.sico{width:14px;height:14px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0}
+.mtext{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px}
+.mfoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.sinline{display:flex;align-items:center;gap:6px}
+.strack{width:68px;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.sfill{height:100%;border-radius:2px}
+.snum{font-size:11px;font-family:var(--mono);color:var(--text2)}
+.ichip{font-size:10px;font-family:var(--mono);color:var(--text3);background:var(--bg3);padding:2px 6px;border-radius:4px}
+.arow{display:flex;gap:4px}
+.mbtn{padding:3px 8px;font-size:10px;font-weight:500;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;font-family:var(--font)}
+.mbtn:hover{background:var(--bg3);color:var(--text)}
+.mbtn.on-r{background:var(--green-bg);color:var(--green);border-color:rgba(45,212,160,0.3)}
+.mbtn.on-n{background:rgba(255,255,255,0.05);color:var(--text2);border-color:var(--border2)}
+.sedit{width:42px;padding:2px 4px;font-size:11px;font-family:var(--mono);background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);text-align:center}
+.sedit:focus{outline:none;border-color:var(--accent)}
+.src-ig{background:#e1306c;color:#fff}.src-tw{background:#1da1f2;color:#fff}.src-yt{background:#ff0000;color:#fff}.src-web{background:#4f8ef7;color:#fff}.src-tv{background:#7c6af5;color:#fff}.src-radio{background:#f5a623;color:#fff}.src-ln{background:#0077b5;color:#fff}
+.cc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:16px;cursor:pointer;transition:all .2s}
+.cc:hover{border-color:var(--border2);transform:translateY(-1px)}
+.cct{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cav{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--mono);flex-shrink:0}
+.cn{font-size:13px;font-weight:600}.ci{font-size:11px;color:var(--text3);margin-top:1px}
+.cms{display:flex;border-top:1px solid var(--border);padding-top:10px;margin-top:2px}
+.cm{flex:1;text-align:center;border-right:1px solid var(--border)}.cm:last-child{border-right:none}
+.cmv{font-size:15px;font-weight:700;font-family:var(--mono)}.cml{font-size:9px;color:var(--text3);margin-top:1px}
+.minibar{height:3px;border-radius:2px;background:var(--bg3);overflow:hidden;margin-top:8px}
+.fbar{display:flex;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.fchip{padding:4px 11px;font-size:11px;font-weight:500;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;font-family:var(--font)}
+.fchip:hover{border-color:var(--border2);color:var(--text)}
+.fchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sbox{margin-left:auto;padding:5px 10px;font-size:12px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--font);width:190px}
+.sbox:focus{outline:none;border-color:var(--border2)}
+.sbox::placeholder{color:var(--text3)}
+.live-ind{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--green);font-weight:500;padding:3px 9px;background:var(--green-bg);border-radius:20px;border:1px solid rgba(45,212,160,0.2)}
+.ldot2{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+.dh{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.dav{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;font-family:var(--mono)}
+.dn{font-size:19px;font-weight:600}.di{font-size:12px;color:var(--text3);margin-top:2px}
+.back{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text3);cursor:pointer;margin-bottom:16px;transition:color .15s}
+.back:hover{color:var(--text)}
+.barchart{display:flex;align-items:flex-end;gap:4px;height:70px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bf{width:100%;border-radius:3px 3px 0 0;min-height:2px}
+.bl{font-size:9px;color:var(--text3);font-family:var(--mono)}
+.sovrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.sovn{width:85px;color:var(--text2);flex-shrink:0;font-size:11px}
+.sovbar{flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.sovfill{height:100%;border-radius:2px}
+.sovpct{width:30px;text-align:right;font-family:var(--mono);font-size:11px;color:var(--text)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.rhero{background:linear-gradient(135deg,var(--bg2) 0%,rgba(79,142,247,0.06) 100%);border:1px solid var(--border);border-radius:var(--rl);padding:20px;margin-bottom:16px}
+.rkpig{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.rkpi{background:var(--bg3);border-radius:var(--r);padding:11px 12px;text-align:center}
+.rkpiv{font-size:20px;font-weight:700;font-family:var(--mono)}
+.rkpil{font-size:10px;color:var(--text3);margin-top:2px}
+.ic{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:7px;display:flex;gap:10px}
+.ii{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.it{font-size:12px;color:var(--text2);line-height:1.6}
+.it strong{color:var(--text);font-weight:500}
+.tmrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.tmrow:last-child{border-bottom:none}
+.tmrank{font-size:14px;font-weight:700;font-family:var(--mono);color:var(--text3);width:18px;flex-shrink:0}
+.tminfo{flex:1}
+.tmt{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px;line-height:1.3}
+.tmm{font-size:10px;color:var(--text3)}
+.psel{padding:5px 9px;font-size:12px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--font);cursor:pointer}
+.psel:focus{outline:none}
+.empty{text-align:center;padding:40px;color:var(--text3);font-size:13px}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="app" id="root"></div>
+<script>
+const AGENCY={name:'Ballero & Luc Asociados',role:'PR & Comunicación'};
+const CLIENTS=[
+  {id:'yvy',name:'YVY Spirits',industry:'Bebidas Premium',avatar:'YVY',color:'#4f8ef7',bg:'rgba(79,142,247,0.15)',keywords:['yvy','spirits','gin','destilado','artesanal','premium','bebida','yerba'],noiseTerms:['ivy league','yvy fc','yvy magazine'],sovComp:[{name:'YVY Spirits',pct:31,c:'#4f8ef7'},{name:'Breeders',pct:24,c:'#7c6af5'},{name:'Destilería Sur',pct:18,c:'#2dd4a0'},{name:'Otros',pct:27,c:'#555a6a'}],repScore:78,repTrend:'+4',sector:'Bebidas & Lifestyle'},
+  {id:'solbello',name:'Solbello Inmobiliaria',industry:'Real Estate & Desarrollo',avatar:'SB',color:'#2dd4a0',bg:'rgba(45,212,160,0.15)',keywords:['solbello','inmobiliaria','propiedades','desarrollo','torre vento','emprendimiento'],noiseTerms:['sol bello','bella sol','sol y bella'],sovComp:[{name:'Solbello',pct:22,c:'#2dd4a0'},{name:'RE/MAX',pct:35,c:'#7c6af5'},{name:'Lepore',pct:20,c:'#4f8ef7'},{name:'Otros',pct:23,c:'#555a6a'}],repScore:65,repTrend:'+1',sector:'Real Estate'},
+  {id:'altavida',name:'Alta Vida Salud',industry:'Salud & Bienestar',avatar:'AV',color:'#f5a623',bg:'rgba(245,166,35,0.15)',keywords:['alta vida','altavida','salud','clínica','médico','bienestar','turno','guardia'],noiseTerms:['alta cumbre','vida alta','vida rural'],sovComp:[{name:'Alta Vida',pct:19,c:'#f5a623'},{name:'Swiss Medical',pct:29,c:'#4f8ef7'},{name:'OSDE',pct:38,c:'#2dd4a0'},{name:'Otros',pct:14,c:'#555a6a'}],repScore:71,repTrend:'-2',sector:'Salud'},
+  {id:'nexo',name:'Nexo Tecnología',industry:'SaaS & Tech B2B',avatar:'NX',color:'#7c6af5',bg:'rgba(124,106,245,0.15)',keywords:['nexo','tecnología','software','saas','plataforma','b2b','erp','nexotech'],noiseTerms:['nexo tv','nexo magazine','canal nexo'],sovComp:[{name:'Nexo',pct:14,c:'#7c6af5'},{name:'Bind',pct:22,c:'#4f8ef7'},{name:'Colppy',pct:19,c:'#2dd4a0'},{name:'Otros',pct:45,c:'#555a6a'}],repScore:83,repTrend:'+9',sector:'Tecnología B2B'},
+];
+const SMETA={'Instagram':{i:'IG',c:'src-ig'},'Twitter/X':{i:'X',c:'src-tw'},'YouTube':{i:'YT',c:'src-yt'},'Web/Prensa':{i:'W',c:'src-web'},'TV':{i:'TV',c:'src-tv'},'Radio':{i:'R',c:'src-radio'},'LinkedIn':{i:'in',c:'src-ln'}};
+const MENTIONS=[
+  {id:1,cid:'yvy',title:'YVY Spirits lanzó su gin de yerba mate y se agotó en 48 horas',src:'Instagram',acc:'@espirituadentro',fol:84200,text:'El gin de yerba mate de YVY Spirits generó un sellout histórico. El posteo del lanzamiento superó los 220K likes y se convirtió en el más viral de la marca en todo 2025.',tone:'positive',base:93,ts:'hace 18 min'},
+  {id:2,cid:'yvy',title:'Reseña: probamos los tres gins de YVY Spirits. Puntuación: 91/100',src:'Web/Prensa',acc:'Vinómanos Media',fol:null,text:'El gin Toronjil de YVY Spirits destaca por su perfil botánico autóctono. Aroma intenso, boca larga, finish seco. El mejor gin argentino del año según nuestro panel.',tone:'positive',base:90,ts:'hace 2 h'},
+  {id:3,cid:'yvy',title:'Ivy League rankings 2025: Harvard lidera por décima vez consecutiva',src:'Web/Prensa',acc:'El Cronista Comercial',fol:null,text:'Las universidades de la Ivy League publicaron sus rankings anuales de admisión. Harvard, Yale y Princeton encabezan el listado global de educación superior 2025.',tone:'neutral',base:5,ts:'hace 3 h'},
+  {id:4,cid:'yvy',title:'YVY Spirits firma distribución con Pernod Ricard para Brasil, Chile y México',src:'LinkedIn',acc:'YVY Spirits Oficial',fol:12400,text:'La destilería artesanal cordobesa anunció acuerdo de distribución con Pernod Ricard que la llevará a tres mercados latinoamericanos durante 2025 con proyección de 200K unidades.',tone:'positive',base:96,ts:'hace 4 h'},
+  {id:5,cid:'yvy',title:'"El gin argentino conquista el mundo": fundador de YVY Spirits en Canal 13',src:'TV',acc:'Canal 13 — Emprendedores AR',fol:null,text:'El fundador de YVY Spirits habló sobre el proceso de producción artesanal, el mercado de espirituosas premium y los planes de expansión. Más de 800K espectadores.',tone:'positive',base:91,ts:'hace 6 h'},
+  {id:6,cid:'yvy',title:'Thread: gins sobrevaluados en Argentina — ¿YVY justifica el precio?',src:'Twitter/X',acc:'@bebidasok',fol:28700,text:'Thread con 140 respuestas. Mayoría defiende el precio de YVY por calidad y origen. Minoría critica el aumento de enero. Score de sentimiento neto: positivo 68%.',tone:'negative',base:41,ts:'hace 8 h'},
+  {id:7,cid:'yvy',title:'YVY FC cae eliminado en Copa Regional del Noroeste',src:'Web/Prensa',acc:'Diario del NOA',fol:null,text:'El club deportivo fue eliminado en cuartos de final tras perder 2-0 contra Añatuya FC. La dirigencia analiza cambios en el cuerpo técnico para la próxima temporada.',tone:'negative',base:4,ts:'hace 9 h'},
+  {id:8,cid:'yvy',title:'El YVY Mule es el trago del verano en las mejores barras de Palermo',src:'Instagram',acc:'@barcultura.ar',fol:51000,text:'El combinado de gin de yerba mate YVY con ginger beer y lima fresca copa las barras de Palermo, San Telmo y Villa Crespo. 180K menciones en Instagram esta semana.',tone:'positive',base:83,ts:'hace 11 h'},
+  {id:9,cid:'yvy',title:'Ranking gins premium 2025: YVY Spirits en el podio nacional',src:'YouTube',acc:'Sommelier TV Argentina',fol:38900,text:'YVY Spirits ocupa el segundo lugar en el ranking anual de gins premium nacionales con 88.5/100. El video alcanzó 420K visualizaciones en 48 horas.',tone:'positive',base:86,ts:'hace 14 h'},
+  {id:10,cid:'yvy',title:'Alerta: YVY Spirits aumentó 22% en enero — ya supera los $18.000',src:'Twitter/X',acc:'@consumidorarg',fol:14200,text:'Seguidores reportan el ajuste de precios en la línea YVY Spirits. El debate generó 3.400 respuestas y trending local en Buenos Aires por 6 horas.',tone:'negative',base:56,ts:'hace 1 día'},
+  {id:11,cid:'yvy',title:'YVY Spirits presenta packaging sustentable en Feria BA Sostenible',src:'LinkedIn',acc:'Sustentabilidad Hoy AR',fol:9800,text:'La destilería presentó botellas de vidrio reciclado con etiquetas de papel semilla. La iniciativa busca reducir huella de carbono un 40% para 2026.',tone:'positive',base:88,ts:'hace 1 día'},
+  {id:12,cid:'yvy',title:'Influencer con 2.1M seguidores reseñó YVY Spirits: 800K views en 24 h',src:'Instagram',acc:'@estilolibre.co',fol:2100000,text:'La influencer colombiana publicó reseña espontánea de YVY Spirits generando 800K visualizaciones, 40K menciones del producto y pico de ventas en e-commerce propio.',tone:'positive',base:97,ts:'hace 2 días'},
+  {id:13,cid:'solbello',title:'Solbello: Torre Vento agotó 120 unidades en preventa en 72 horas',src:'Instagram',acc:'@solbello.oficial',fol:38400,text:'El nuevo emprendimiento de Solbello Inmobiliaria en Palermo Soho agotó su preventa en tiempo récord. El proyecto suma amenities premium: rooftop, co-working y SUM.',tone:'positive',base:94,ts:'hace 1 h'},
+  {id:14,cid:'solbello',title:'Google Reviews — 1★: "Atención pésima, tardaron 3 semanas en responder"',src:'Web/Prensa',acc:'Google Business Reviews',fol:null,text:'Usuario reporta demoras graves en atención post-venta. El comentario acumuló 47 likes de compradores con experiencias similares. Promedio de reviews bajó a 3.8★.',tone:'negative',base:76,ts:'hace 3 h'},
+  {id:15,cid:'solbello',title:'Solbello entre las top 5 desarrolladoras de CABA en 2024 — informe iProfesional',src:'Web/Prensa',acc:'iProfesional',fol:null,text:'El informe anual posiciona a Solbello entre las cinco desarrolladoras más activas de CABA con $4.200M en proyectos activos y 8 emprendimientos en construcción.',tone:'positive',base:91,ts:'hace 5 h'},
+  {id:16,cid:'solbello',title:'Tarde de sol y cielo despejado: fin de semana ideal para la costa bonaerense',src:'Radio',acc:'Radio Mitre FM',fol:null,text:'El pronóstico del Servicio Meteorológico Nacional promete un fin de semana soleado. Las playas de Mar del Plata esperan más de 200.000 turistas.',tone:'neutral',base:3,ts:'hace 6 h'},
+  {id:17,cid:'solbello',title:'Thread Twitter: ¿vale la pena comprar en pozo con Solbello? 47 respuestas',src:'Twitter/X',acc:'@inversiones.ar',fol:22100,text:'Hilo con mayoría de respuestas positivas. Señalan como puntos débiles: demoras en documentación y comunicación post-firma. Recomendación neta: 71%.',tone:'neutral',base:52,ts:'hace 8 h'},
+  {id:18,cid:'solbello',title:'Solbello y Banco Ciudad firman convenio para créditos UVA en Torre Vento',src:'LinkedIn',acc:'Solbello Inmobiliaria',fol:8200,text:'El convenio permite a compradores acceder a créditos UVA con tasas preferenciales del 4.5% TNA para unidades de Torre Vento. La noticia generó 2.800 consultas en 48h.',tone:'positive',base:87,ts:'hace 1 día'},
+  {id:19,cid:'altavida',title:'Alta Vida incorpora teleconsulta con IA y reduce tiempos de espera un 60%',src:'Web/Prensa',acc:'Infobae Salud',fol:null,text:'La clínica Alta Vida implementó sistema de teleconsulta con inteligencia artificial para diagnósticos preliminares en menos de 5 minutos. Lanzamiento en 12 sucursales.',tone:'positive',base:92,ts:'hace 2 h'},
+  {id:20,cid:'altavida',title:'Twitter: fila de 4 horas en guardia de Alta Vida — usuarios indignados',src:'Twitter/X',acc:'@salud.hoy.ar',fol:19800,text:'Más de 400 usuarios reportan colapso en guardia de Alta Vida sede centro. La clínica no respondió en redes en las primeras 6 horas. Crisis de reputación activa.',tone:'negative',base:74,ts:'hace 3 h'},
+  {id:21,cid:'altavida',title:'"Alta vida" en comunidades rurales: reportaje fotográfico — National Geo AR',src:'Instagram',acc:'@fotografiasocial.ar',fol:44000,text:'Reportaje visual sobre el bienestar de adultos mayores en el noroeste argentino. El concepto "alta vida" refiere a calidad de vida comunitaria, sin relación con la clínica.',tone:'positive',base:6,ts:'hace 5 h'},
+  {id:22,cid:'altavida',title:'Alta Vida lanza plan de medicina preventiva para empresas PyME con 30% de descuento',src:'LinkedIn',acc:'Alta Vida Salud',fol:5400,text:'El nuevo plan corporativo incluye chequeos anuales, vacunación, cobertura de urgencias y telemedicina para equipos de PyMEs con beneficios impositivos.',tone:'positive',base:85,ts:'hace 7 h'},
+  {id:23,cid:'nexo',title:'Nexo Tecnología cierra Serie A de USD 3.2M liderada por NXTP Ventures',src:'LinkedIn',acc:'Nexo Tecnología',fol:14200,text:'La startup B2B especializada en automatización logística cerró su primera ronda institucional. Los fondos se destinarán a expansión comercial en Brasil, México y Colombia.',tone:'positive',base:98,ts:'hace 30 min'},
+  {id:24,cid:'nexo',title:'G2 Review 4.8★: "Nexo reemplazó nuestro ERP legacy y redujo errores un 78%"',src:'Web/Prensa',acc:'G2 Crowd — Software Reviews',fol:null,text:'Empresa de logística con 800 empleados documenta caso de éxito con Nexo. ROI positivo a los 6 meses. 340% crecimiento en ARR para Nexo en el año.',tone:'positive',base:94,ts:'hace 2 h'},
+  {id:25,cid:'nexo',title:'Nexo TV transmite en vivo la final de MasterChef Argentina — 2M espectadores',src:'TV',acc:'Nexo TV',fol:null,text:'El canal Nexo TV emitirá la gran final del reality gastronómico con cobertura especial de 4 horas y panel de famosos. Nada que ver con la empresa Nexo Tecnología.',tone:'neutral',base:3,ts:'hace 4 h'},
+  {id:26,cid:'nexo',title:'Hilo: Nexo vs Bind ERP para pymes +50 empleados — 82 respuestas',src:'Twitter/X',acc:'@techpymear',fol:31000,text:'Thread comparativo con 82 respuestas. Nexo gana en UX, soporte y velocidad de implementación. Bind en precio inicial. Mayoría recomienda Nexo para empresas en crecimiento.',tone:'positive',base:77,ts:'hace 5 h'},
+  {id:27,cid:'nexo',title:'Forbes Argentina: Nexo Tecnología entre las 10 mejores startups B2B de 2025',src:'Web/Prensa',acc:'Forbes Argentina',fol:null,text:'Forbes destaca a Nexo por su crecimiento del 340% en ARR durante 2024 y capacidad de competir con SAP y Oracle en el segmento mid-market latinoamericano.',tone:'positive',base:97,ts:'hace 6 h'},
+  {id:28,cid:'nexo',title:'Nexo Magazine: edición primavera-verano 2025 — tendencias de moda',src:'Instagram',acc:'@nexo.magazine',fol:88000,text:'La revista de moda lanzó su edición especial de primavera con 120 páginas de tendencias internacionales. Sin ninguna relación con Nexo Tecnología.',tone:'neutral',base:4,ts:'hace 9 h'},
+];
+const LIVE_Q=[
+  {cid:'yvy',title:'Stories viral: 1.2M views en reel de YVY Spirits desde evento Sabores BA',src:'Instagram',acc:'@eventosba',fol:63000,text:'El stand de YVY Spirits fue el más concurrido del festival. Los stories colectivos superaron el millón de vistas en menos de 6 horas con hashtag #YVYSpiritsFest.',tone:'positive',base:88,ts:'ahora'},
+  {cid:'nexo',title:'ProductHunt del día: Nexo Tecnología entre los top 3 — 380 upvotes',src:'Web/Prensa',acc:'ProductHunt',fol:null,text:'Nexo debutó en ProductHunt con más de 380 upvotes en las primeras 4 horas, posicionándose #2 del día en la categoría SaaS B2B Latinoamérica.',tone:'positive',base:92,ts:'ahora'},
+  {cid:'solbello',title:'Lote 2 de Torre Vento: Solbello abre nueva etapa con 80 unidades adicionales',src:'Instagram',acc:'@solbello.oficial',fol:38400,text:'Ante el agotamiento del primer lote, Solbello Inmobiliaria abrió inscripción para la segunda etapa de Torre Vento. Ya hay 340 interesados en lista de espera.',tone:'positive',base:87,ts:'ahora'},
+  {cid:'altavida',title:'Reel de Alta Vida sobre prevención del golpe de calor llega a 400K views',src:'Instagram',acc:'@altavidasalud',fol:29400,text:'El reel educativo fue compartido por el Ministerio de Salud de la Nación. Se proyecta alcanzar 1M de visualizaciones en 72 horas según analytics de la marca.',tone:'positive',base:90,ts:'ahora'},
+];
+const S={view:'dashboard',client:null,filter:'all',search:'',period:'30d',reportReady:false,mentions:null,liveIdx:0,liveTimer:null};
+function initM(){
+  if(S.mentions)return;
+  S.mentions=MENTIONS.map(m=>{
+    const c=CLIENTS.find(x=>x.id===m.cid);
+    const txt=(m.title+' '+m.text).toLowerCase();
+    let sc=m.base;
+    c.noiseTerms.forEach(t=>{if(txt.includes(t.toLowerCase()))sc=Math.min(sc,11);});
+    c.keywords.forEach(k=>{if(txt.includes(k.toLowerCase()))sc=Math.min(100,sc+4);});
+    sc=Math.round(Math.max(0,Math.min(100,sc)));
+    return{...m,score:sc,cls:clf(sc),override:null,manualScore:null};
+  });
+}
+function clf(s){return s>=62?'relevant':s>=32?'doubtful':'noise';}
+function ds(m){return m.manualScore!==null?m.manualScore:m.score;}
+function dc(m){return m.override||m.cls;}
+function imp(m){
+  const tw={'Web/Prensa':1.1,'TV':1.3,'Radio':0.85,'Instagram':0.95,'Twitter/X':0.9,'YouTube':1.0,'LinkedIn':1.0};
+  const tn={positive:1,neutral:0.75,negative:0.65};
+  const fol=m.fol?Math.min(1.25,1+m.fol/2000000):1;
+  return Math.round((ds(m)/100)*(tw[m.src]||1)*(tn[m.tone]||1)*fol*100);
+}
+function cms(cid){return S.mentions.filter(m=>m.cid===cid);}
+function cst(cid){
+  const ms=cms(cid);const rel=ms.filter(m=>dc(m)==='relevant');
+  const pos=rel.filter(m=>m.tone==='positive');const neg=rel.filter(m=>m.tone==='negative');
+  return{total:ms.length,rel:rel.length,relPct:ms.length?Math.round(rel.length/ms.length*100):0,
+    posPct:rel.length?Math.round(pos.length/rel.length*100):0,
+    negPct:rel.length?Math.round(neg.length/rel.length*100):0,
+    noise:ms.filter(m=>dc(m)==='noise').length,
+    avgImp:rel.length?Math.round(rel.reduce((a,m)=>a+imp(m),0)/rel.length):0};
+}
+function gst(){
+  const ms=S.mentions;const rel=ms.filter(m=>dc(m)==='relevant');
+  const neg=ms.filter(m=>m.tone==='negative'&&dc(m)!=='noise');
+  const avgRep=Math.round(CLIENTS.reduce((a,c)=>a+c.repScore,0)/CLIENTS.length);
+  return{total:ms.length,rel:rel.length,neg:neg.length,noise:ms.filter(m=>dc(m)==='noise').length,avgRep};
+}
+window.ovr=(id,val)=>{const m=S.mentions.find(m=>m.id===id);if(!m)return;m.override=m.override===val?null:val;render();};
+window.esc=(id,val)=>{const m=S.mentions.find(m=>m.id===id);if(!m)return;m.manualScore=Math.max(0,Math.min(100,parseInt(val)||0));m.cls=clf(m.manualScore);render();};
+window.sf=f=>{S.filter=f;render();};
+window.ss=v=>{S.search=v;render();};
+window.sv=v=>{S.view=v;if(v!=='client')S.client=null;S.reportReady=false;render();};
+window.sc=id=>{S.client=id;S.view='client';S.filter='all';S.search='';render();};
+window.gb=()=>{S.view=S.client?'client':'dashboard';S.client=null;render();};
+window.gr=()=>{S.reportReady=true;render();};
+function scColor(s){return s>=70?'#2dd4a0':s>=40?'#f5a623':'#f25f5c';}
+function repColor(s){return s>=75?'var(--green)':s>=55?'var(--amber)':'var(--red)';}
+function bcls(c){return c==='relevant'?'b-rel':c==='noise'?'b-noise':'b-doubt';}
+function blbl(c){return c==='relevant'?'Relevante':c==='noise'?'Ruido':'Dudoso';}
+function tcls(t){return t==='positive'?'b-pos':t==='negative'?'b-neg':'b-neu';}
+function tlbl(t){return t==='positive'?'Positivo':t==='negative'?'Negativo':'Neutro';}
+function sico(src){const m=SMETA[src]||{i:'W',c:'src-web'};return`<span class="sico ${m.c}">${m.i}</span>`;}
+function ring(score,col){
+  const r=28,circ=2*Math.PI*r,fill=circ*score/100;
+  return`<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="${fill} ${circ}" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg>`;
+}
+function miniBarChart(cid){
+  const ms=cms(cid);const rel=ms.filter(m=>dc(m)==='relevant');
+  const c=CLIENTS.find(x=>x.id===cid);
+  const vals=[3,5,Math.max(1,rel.length-3),rel.length];
+  const max=Math.max(...vals,1);
+  return vals.map((v,i)=>`<div class="bc"><div class="bf" style="height:${Math.round(v/max*100)}%;background:${i===3?c.color:'rgba(255,255,255,0.1)'}"></div><div class="bl">${['S1','S2','S3','S4'][i]}</div></div>`).join('');
+}
+function renderMRow(m,isNew){
+  const s=ds(m);const cls=dc(m);const ip=imp(m);
+  const col=scColor(s);const isN=cls==='noise';
+  const isR=m.override==='relevant';const isNO=m.override==='noise';
+  const sm=SMETA[m.src]||{i:'W',c:'src-web'};
+  return`<div class="mrow${isN?' noise':''}${isNew?' fresh':''}" id="mr-${m.id}">
+    <div class="mt"><span class="mtitle">${m.title}</span>
+    <div class="mbadges"><span class="badge ${bcls(cls)}">${blbl(cls)}</span><span class="badge ${tcls(m.tone)}">${tlbl(m.tone)}</span><span class="badge b-src">${m.src}</span></div></div>
+    <div class="mmeta"><span class="sico ${sm.c}">${sm.i}</span><span>${m.acc||m.src}</span>${m.fol?`<span>· ${(m.fol/1000).toFixed(0)}K seg</span>`:''}<span style="margin-left:auto">${m.ts}</span></div>
+    <div class="mtext">${m.text}</div>
+    <div class="mfoot">
+      <div class="sinline"><span style="font-size:10px;color:var(--text3)">Score</span><div class="strack"><div class="sfill" style="width:${s}%;background:${col}"></div></div><input class="sedit" type="number" min="0" max="100" value="${s}" onchange="esc(${m.id},this.value)"><span class="ichip">impact ${ip}</span></div>
+      <div class="arow"><button class="mbtn${isR?' on-r':''}" onclick="ovr(${m.id},'relevant')">✓ Relevante</button><button class="mbtn${isNO?' on-n':''}" onclick="ovr(${m.id},'noise')">✗ Ruido</button></div>
+    </div>
+  </div>`;
+}
+function startLive(){
+  if(S.liveTimer)return;
+  S.liveTimer=setInterval(()=>{
+    if(S.view!=='client')return;
+    const snip={...LIVE_Q[S.liveIdx%LIVE_Q.length],id:1000+S.liveIdx};S.liveIdx++;
+    const c=CLIENTS.find(x=>x.id===snip.cid);
+    const txt=(snip.title+' '+snip.text).toLowerCase();
+    let sc=snip.base;
+    c.noiseTerms.forEach(t=>{if(txt.includes(t.toLowerCase()))sc=Math.min(sc,11);});
+    c.keywords.forEach(k=>{if(txt.includes(k.toLowerCase()))sc=Math.min(100,sc+4);});
+    sc=Math.round(Math.max(0,Math.min(100,sc)));
+    const nm={...snip,score:sc,cls:clf(sc),override:null,manualScore:null};
+    S.mentions.unshift(nm);
+    if(S.client===snip.cid){
+      const feed=document.getElementById('feed');
+      if(feed){const d=document.createElement('div');d.innerHTML=renderMRow(nm,true);feed.prepend(d.firstChild);}
+    }
+  },10000);
+}
+function renderDash(){
+  const gs=gst();
+  const recentRel=[...S.mentions].filter(m=>dc(m)==='relevant').slice(0,5);
+  const cards=CLIENTS.map(c=>{
+    const st=cst(c.id);const rc=repColor(c.repScore);const tc=c.repTrend.startsWith('+')?'var(--green)':'var(--red)';
+    return`<div class="cc" onclick="sc('${c.id}')">
+      <div class="cct"><div class="cav" style="background:${c.bg};color:${c.color}">${c.avatar}</div>
+      <div style="flex:1"><div class="cn">${c.name}</div><div class="ci">${c.industry}</div></div>
+      <div style="text-align:right"><div style="font-size:19px;font-weight:700;color:${rc};font-family:var(--mono)">${c.repScore}</div><div style="font-size:10px;color:${tc};font-weight:600">${c.repTrend} pts</div></div></div>
+      <div class="minibar"><div style="height:100%;width:${c.repScore}%;background:${c.color}"></div></div>
+      <div class="cms" style="margin-top:10px">
+        <div class="cm"><div class="cmv">${st.total}</div><div class="cml">menciones</div></div>
+        <div class="cm"><div class="cmv">${st.relPct}%</div><div class="cml">relevantes</div></div>
+        <div class="cm"><div class="cmv">${st.noise}</div><div class="cml">ruido</div></div>
+        <div class="cm"><div class="cmv">${st.avgImp}</div><div class="cml">impact avg</div></div>
+      </div></div>`;}).join('');
+  const feedHTML=recentRel.map(m=>{
+    const c=CLIENTS.find(x=>x.id===m.cid);
+    return`<div style="display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)">
+      <div style="width:26px;height:26px;border-radius:6px;background:${c.bg};color:${c.color};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;font-family:var(--mono)">${c.avatar}</div>
+      <div style="flex:1"><div style="font-size:12px;font-weight:500;line-height:1.4;margin-bottom:2px">${m.title}</div>
+      <div style="display:flex;gap:5px"><span style="font-size:10px;color:var(--text3)">${m.src}</span><span class="badge ${tcls(m.tone)}" style="padding:1px 6px;font-size:9px">${tlbl(m.tone)}</span></div></div>
+      <div style="font-size:12px;font-weight:700;color:${scColor(ds(m))};font-family:var(--mono)">${ds(m)}</div>
+    </div>`;}).join('');
+  const sovHTML=CLIENTS.map(c=>`<div class="sovrow"><div class="sovn">${c.name.split(' ')[0]}</div><div class="sovbar"><div class="sovfill" style="width:${c.repScore}%;background:${c.color}"></div></div><div class="sovpct">${c.repScore}</div></div>`).join('');
+  return`
+  <div class="g4">
+    <div class="csm"><div class="ct" style="margin-bottom:7px">MENCIONES TOTALES</div><div class="cv">${gs.total}</div><div class="cdelta up">↑ 14% esta semana</div></div>
+    <div class="csm"><div class="ct" style="margin-bottom:7px">RELEVANTES</div><div class="cv" style="color:var(--green)">${gs.rel}</div><div class="cdelta">${Math.round(gs.rel/gs.total*100)}% del total</div></div>
+    <div class="csm"><div class="ct" style="margin-bottom:7px">RUIDO FILTRADO</div><div class="cv" style="color:var(--text2)">${gs.noise}</div><div class="cdelta">eliminadas automáticamente</div></div>
+    <div class="csm"><div class="ct" style="margin-bottom:7px">REP. SCORE GLOBAL</div><div class="cv" style="color:var(--amber)">${gs.avgRep}</div><div class="cdelta up">↑ +3 puntos</div></div>
+  </div>
+  <div class="g73" style="align-items:start">
+    <div>
+      <div class="slbl">Clientes activos — ${CLIENTS.length} cuentas</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px">${cards}</div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px"><div class="ch"><span class="ct">Reputation Score</span></div>${sovHTML}</div>
+      <div class="card"><div class="ch"><span class="ct">Feed reciente</span><span class="live-ind"><span class="ldot2"></span>EN VIVO</span></div>${feedHTML}</div>
+    </div>
+  </div>`;
+}
+function renderClient(){
+  const c=CLIENTS.find(x=>x.id===S.client);if(!c)return'';
+  const st=cst(c.id);let ms=cms(c.id);
+  const cnts={all:ms.length,relevant:ms.filter(m=>dc(m)==='relevant').length,doubtful:ms.filter(m=>dc(m)==='doubtful').length,noise:ms.filter(m=>dc(m)==='noise').length};
+  if(S.filter!=='all')ms=ms.filter(m=>dc(m)===S.filter);
+  if(S.search){const q=S.search.toLowerCase();ms=ms.filter(m=>m.title.toLowerCase().includes(q)||m.text.toLowerCase().includes(q));}
+  const rc=repColor(c.repScore);const tc=c.repTrend.startsWith('+')?'var(--green)':'var(--red)';
+  const relMs=cms(c.id).filter(m=>dc(m)==='relevant');
+  const relT=relMs.length||1;
+  const posN=relMs.filter(m=>m.tone==='positive').length;
+  const negN=relMs.filter(m=>m.tone==='negative').length;
+  const neuN=relMs.filter(m=>m.tone==='neutral').length;
+  const srcC={};relMs.forEach(m=>{srcC[m.src]=(srcC[m.src]||0)+1;});
+  const srcE=Object.entries(srcC).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const srcCols=['#4f8ef7','#2dd4a0','#7c6af5','#f5a623'];
+  const fltrs=['all','relevant','doubtful','noise'];
+  const flbls={all:'Todas',relevant:'Relevantes',doubtful:'Dudosas',noise:'Ruido'};
+  return`
+  <div class="back" onclick="gb()">← Todos los clientes</div>
+  <div class="dh">
+    <div class="dav" style="background:${c.bg};color:${c.color}">${c.avatar}</div>
+    <div><div class="dn">${c.name}</div><div class="di">${c.industry}</div></div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <span class="live-ind"><span class="ldot2"></span>Monitoreo en vivo</span>
+      <button class="btn btn-acc btn-sm" onclick="sv('report')">Generar reporte</button>
+    </div>
+  </div>
+  <div class="g4" style="margin-bottom:16px">
+    <div class="csm"><div style="font-size:10px;color:var(--text3);margin-bottom:5px">REPUTATION SCORE</div>
+      <div style="display:flex;align-items:baseline;gap:5px"><div style="font-size:26px;font-weight:700;color:${rc};font-family:var(--mono)">${c.repScore}</div><div style="font-size:11px;color:${tc};font-weight:600">${c.repTrend}</div></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:3px">vs. período anterior</div></div>
+    <div class="csm"><div style="font-size:10px;color:var(--text3);margin-bottom:5px">MENCIONES RELEVANTES</div><div style="font-size:26px;font-weight:700;color:var(--green);font-family:var(--mono)">${st.rel}</div><div style="font-size:10px;color:var(--text3);margin-top:3px">${st.relPct}% del total</div></div>
+    <div class="csm"><div style="font-size:10px;color:var(--text3);margin-bottom:5px">RUIDO FILTRADO</div><div style="font-size:26px;font-weight:700;color:var(--text2);font-family:var(--mono)">${st.noise}</div><div style="font-size:10px;color:var(--text3);margin-top:3px">excluidas del análisis</div></div>
+    <div class="csm"><div style="font-size:10px;color:var(--text3);margin-bottom:5px">IMPACT SCORE PROM.</div><div style="font-size:26px;font-weight:700;font-family:var(--mono);color:${rc}">${st.avgImp}</div><div style="font-size:10px;color:var(--text3);margin-top:3px">ponderado por alcance</div></div>
+  </div>
+  <div class="g3" style="margin-bottom:16px">
+    <div class="card"><div class="ch"><span class="ct">Fuentes (menciones rel.)</span></div>
+      ${srcE.map((e,i)=>`<div class="sovrow"><div class="sovn">${e[0]}</div><div class="sovbar"><div class="sovfill" style="width:${Math.round(e[1]/relT*100)}%;background:${srcCols[i]}"></div></div><div class="sovpct">${Math.round(e[1]/relT*100)}%</div></div>`).join('')}
+    </div>
+    <div class="card"><div class="ch"><span class="ct">Share of Voice · ${c.sector}</span></div>
+      ${c.sovComp.map(s=>`<div class="sovrow"><div class="sovn">${s.name}</div><div class="sovbar"><div class="sovfill" style="width:${s.pct}%;background:${s.c}"></div></div><div class="sovpct">${s.pct}%</div></div>`).join('')}
+    </div>
+    <div class="card"><div class="ch"><span class="ct">Tono — menciones relevantes</span></div>
+      <div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="color:var(--green)">Positivo</span><span style="font-family:var(--mono)">${posN} (${Math.round(posN/relT*100)}%)</span></div><div style="height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:${Math.round(posN/relT*100)}%;background:var(--green)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="color:var(--text2)">Neutro</span><span style="font-family:var(--mono)">${neuN} (${Math.round(neuN/relT*100)}%)</span></div><div style="height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:${Math.round(neuN/relT*100)}%;background:var(--accent)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="color:var(--red)">Negativo</span><span style="font-family:var(--mono)">${negN} (${Math.round(negN/relT*100)}%)</span></div><div style="height:4px;background:var(--bg3);border-radius:2px;overflow:hidden"><div style="height:100%;width:${Math.round(negN/relT*100)}%;background:var(--red)"></div></div></div>
+      <div class="divider" style="margin:10px 0"></div>
+      <div class="ct" style="margin-bottom:7px">MENCIONES POR SEMANA</div>
+      <div class="barchart">${miniBarChart(c.id)}</div>
+    </div>
+  </div>
+  <div class="fbar">
+    ${fltrs.map(f=>`<button class="fchip${S.filter===f?' on':''}" onclick="sf('${f}')">${flbls[f]} <span style="opacity:.55">${cnts[f]}</span></button>`).join('')}
+    <input class="sbox" type="text" placeholder="Buscar menciones..." value="${S.search}" oninput="ss(this.value)">
+    <span class="live-ind" id="live-ind"><span class="ldot2"></span>EN VIVO</span>
+  </div>
+  <div class="feed" id="feed">
+    ${ms.length?ms.map(m=>renderMRow(m,false)).join(''):'<div class="empty">Sin menciones para este filtro.</div>'}
+  </div>`;
+}
+function renderReport(){
+  const c=CLIENTS.find(x=>x.id===S.client)||CLIENTS[0];
+  const ms=cms(c.id);
+  const rel=ms.filter(m=>dc(m)==='relevant');
+  const neg=rel.filter(m=>m.tone==='negative');
+  const pos=rel.filter(m=>m.tone==='positive');
+  const soc=rel.filter(m=>['Instagram','Twitter/X','YouTube'].includes(m.src));
+  const pres=rel.filter(m=>['Web/Prensa','TV','Radio'].includes(m.src));
+  const lin=rel.filter(m=>m.src==='LinkedIn');
+  const noiseN=ms.filter(m=>dc(m)==='noise').length;
+  const relT=rel.length||1;
+  const avgIp=rel.length?Math.round(rel.reduce((a,m)=>a+imp(m),0)/rel.length):0;
+  const top3=[...rel].sort((a,b)=>imp(b)-imp(a)).slice(0,3);
+  const rc=repColor(c.repScore);const tc=c.repTrend.startsWith('+')?'var(--green)':'var(--red)';
+  const plbls={'7d':'últimos 7 días','30d':'últimos 30 días','90d':'último trimestre'};
+  const insights=[
+    {i:'📱',bg:'var(--blue-bg)',txt:`El <strong>${Math.round(soc.length/relT*100)}% de las menciones relevantes provienen de redes sociales</strong> (Instagram, Twitter/X, YouTube), con Instagram como canal dominante. El canal digital es el principal vector reputacional de ${c.name.split(' ')[0]}.`},
+    {i:neg.length>1?'⚠️':'✅',bg:neg.length>1?'var(--red-bg)':'var(--green-bg)',txt:neg.length>1?`Se detectaron <strong>${neg.length} menciones negativas relevantes</strong> con potencial de escalada. Temas críticos: precio, atención al cliente y tiempos de respuesta. Se recomienda protocolo de respuesta activo en las próximas 24 h.`:`Tono predominantemente positivo con solo <strong>${neg.length} menciones negativas relevantes</strong>. La narrativa de marca es sólida en el período analizado.`},
+    {i:'🔇',bg:'var(--amber-bg)',txt:`El sistema filtró automáticamente <strong>${noiseN} menciones de ruido</strong> (${Math.round(noiseN/Math.max(ms.length,1)*100)}% del total), eliminando referencias irrelevantes que distorsionarían el análisis. Esto equivale a <strong>${noiseN} horas de revisión manual ahorradas</strong>.`},
+    {i:'📺',bg:'var(--purple-bg)',txt:`Cobertura en <strong>medios tradicionales y prensa digital: ${pres.length} menciones</strong> con impact score ponderado superior al promedio del sector. TV y prensa nacional siguen siendo multiplicadores clave.`},
+    {i:'🎯',bg:'var(--green-bg)',txt:`<strong>Reputation Score: ${c.repScore}/100</strong> (${c.repTrend} puntos vs. período anterior). El índice pondera relevancia, tono, alcance de la fuente e impact score histórico acumulado. Benchmark sectorial: ${c.repScore>=75?'por encima del promedio ✓':c.repScore>=55?'en la media del sector':'por debajo del promedio ⚠'}.`},
+  ];
+  return`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <div>${S.client?`<div class="back" onclick="sv('client')" style="margin-bottom:6px">← Volver a ${c.name}</div>`:''}
+      <div style="font-size:17px;font-weight:600">Reporte de Reputación</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:2px">${c.name} · ${AGENCY.name}</div></div>
+    <div style="display:flex;gap:7px;align-items:center">
+      <select class="psel" onchange="S.period=this.value"><option value="7d">Últimos 7 días</option><option value="30d" selected>Últimos 30 días</option><option value="90d">Último trimestre</option></select>
+      <button class="btn btn-acc" onclick="gr()">Generar reporte</button>
+    </div>
+  </div>
+  ${!S.reportReady?`<div class="card" style="padding:50px;text-align:center"><div style="font-size:28px;margin-bottom:12px">📋</div><div style="font-size:14px;font-weight:600;margin-bottom:5px">Seleccioná el período y generá el reporte</div><div style="font-size:12px;color:var(--text3);max-width:380px;margin:0 auto">Incluye resumen ejecutivo, KPIs de reputación, Share of Voice, top menciones e insights accionables.</div></div>`:`
+  <div class="rhero">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+      <div>
+        <div style="font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px">Resumen ejecutivo · ${plbls[S.period]}</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7;max-width:600px">
+          Durante el período, <strong style="color:var(--text)">${c.name}</strong> registró <strong style="color:var(--text)">${ms.length} menciones totales</strong> en medios digitales, redes sociales, prensa, TV y radio.
+          El sistema clasificó <strong style="color:var(--green)">${rel.length} como relevantes</strong> (${Math.round(rel.length/ms.length*100)}%), eliminando automáticamente ${noiseN} menciones de ruido.
+          Tono predominante: <strong style="color:var(--green)">positivo (${Math.round(pos.length/relT*100)}%)</strong>.
+          Reputation Score: <strong style="color:${rc}">${c.repScore}/100</strong> (tendencia: <strong style="color:${tc}">${c.repTrend}</strong>).
+        </div>
+      </div>
+      <div style="text-align:center;flex-shrink:0;position:relative">
+        ${ring(c.repScore,c.repScore>=75?'#2dd4a0':c.repScore>=55?'#f5a623':'#f25f5c')}
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:18px;font-weight:700;color:${rc}">${c.repScore}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px">Rep. Score</div>
+      </div>
+    </div>
+  </div>
+  <div class="rkpig">
+    <div class="rkpi"><div class="rkpiv">${ms.length}</div><div class="rkpil">Total menciones</div></div>
+    <div class="rkpi"><div class="rkpiv" style="color:var(--green)">${rel.length}</div><div class="rkpil">Relevantes</div></div>
+    <div class="rkpi"><div class="rkpiv" style="color:var(--green)">${pos.length}</div><div class="rkpil">Positivas</div></div>
+    <div class="rkpi"><div class="rkpiv" style="color:var(--red)">${neg.length}</div><div class="rkpil">Negativas</div></div>
+    <div class="rkpi"><div class="rkpiv" style="color:var(--amber)">${avgIp}</div><div class="rkpil">Impact avg</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">Top menciones por impacto</span></div>
+      ${top3.map((m,i)=>`<div class="tmrow"><div class="tmrank">${i+1}</div><div class="tminfo"><div class="tmt">${m.title}</div><div class="tmm">${m.src} · ${m.acc||''} · ${m.ts}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="badge ${tcls(m.tone)}">${tlbl(m.tone)}</span><span style="font-size:13px;font-weight:700;color:${scColor(ds(m))};font-family:var(--mono)">${imp(m)}</span></div></div>`).join('')}
+    </div>
+    <div class="card"><div class="ch"><span class="ct">Share of Voice · ${c.sector}</span></div>
+      ${c.sovComp.map(s=>`<div class="sovrow"><div class="sovn">${s.name}</div><div class="sovbar"><div class="sovfill" style="width:${s.pct}%;background:${s.c}"></div></div><div class="sovpct">${s.pct}%</div></div>`).join('')}
+    </div>
+  </div>
+  <div class="slbl">Insights automáticos</div>
+  ${insights.map(ins=>`<div class="ic"><div class="ii" style="background:${ins.bg}">${ins.i}</div><div class="it">${ins.txt}</div></div>`).join('')}
+  `}`;
+}
+function render(){
+  initM();
+  const navs=[{id:'dashboard',lbl:'Dashboard'},{id:'clients',lbl:'Clientes'},{id:'report',lbl:'Reportes'}];
+  const aN=S.view==='client'?'clients':S.view==='report'?'report':'dashboard';
+  let content='',title='Dashboard';
+  if(S.view==='dashboard'){content=renderDash();}
+  else if(S.view==='clients'){
+    title='Clientes';
+    const cards=CLIENTS.map(c=>{
+      const st=cst(c.id);const rc=repColor(c.repScore);const tc=c.repTrend.startsWith('+')?'var(--green)':'var(--red)';
+      return`<div class="cc" onclick="sc('${c.id}')">
+        <div class="cct"><div class="cav" style="background:${c.bg};color:${c.color}">${c.avatar}</div>
+        <div style="flex:1"><div class="cn">${c.name}</div><div class="ci">${c.industry}</div></div>
+        <div style="text-align:right"><div style="font-size:19px;font-weight:700;color:${rc};font-family:var(--mono)">${c.repScore}</div><div style="font-size:10px;color:${tc};font-weight:600">${c.repTrend}</div></div></div>
+        <div class="minibar"><div style="height:100%;width:${c.repScore}%;background:${c.color}"></div></div>
+        <div class="cms" style="margin-top:10px">
+          <div class="cm"><div class="cmv">${st.total}</div><div class="cml">menciones</div></div>
+          <div class="cm"><div class="cmv">${st.relPct}%</div><div class="cml">relevantes</div></div>
+          <div class="cm"><div class="cmv">${st.noise}</div><div class="cml">ruido</div></div>
+          <div class="cm"><div class="cmv">${st.avgImp}</div><div class="cml">impact avg</div></div>
+        </div></div>`;}).join('');
+    content=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px">${cards}</div>`;
+  }
+  else if(S.view==='client'){const c=CLIENTS.find(x=>x.id===S.client);title=c?c.name:'Cliente';content=renderClient();}
+  else if(S.view==='report'){title='Reporte';content=renderReport();}
+  document.getElementById('root').innerHTML=`
+  <div class="sidebar">
+    <div class="logo-area"><div class="logo-name">Reputation Intelligence</div><div class="logo-sub">by Olabox · v1.0 beta</div></div>
+    <div class="agency-pill"><div class="agency-name">${AGENCY.name}</div><div class="agency-role">${AGENCY.role}</div></div>
+    <nav class="nav">
+      <div class="nav-lbl" style="margin-top:6px">Workspace</div>
+      ${navs.map(n=>`<div class="nav-item${aN===n.id?' active':''}" onclick="sv('${n.id}')">${n.lbl}${n.id==='dashboard'?`<span class="live-badge"><span class="ldot"></span>LIVE</span>`:''}</div>`).join('')}
+    </nav>
+    <div class="sidebar-footer"><div>${CLIENTS.length} clientes activos</div><div style="margin-top:2px;font-family:var(--mono);font-size:10px;opacity:.6">sync · hace 2 min</div></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">${title}</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="live-ind"><span class="ldot2"></span>Monitoreo activo</span>
+        <button class="btn btn-acc btn-sm" onclick="sv('report')">+ Nuevo reporte</button>
+      </div>
+    </div>
+    <div class="content">${content}</div>
+  </div>`;
+}
+render();startLive();
+</script>
+</body>
+</html>
